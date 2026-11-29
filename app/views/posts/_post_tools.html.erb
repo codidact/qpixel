@@ -104,7 +104,7 @@
       <% if at_least_moderator? %>
         <% is_featured = post.featured? %>
         <%= render 'posts/post_tool',
-	    name: is_featured ? 'unfeature' : 'feature',
+            name: is_featured ? 'unfeature' : 'feature',
             method: is_featured ? :delete : :post,
             post: post,
             remote: false %>
