@@ -99,6 +99,7 @@ group :test do
   gem 'term-ansicolor', '~> 1.7'
 
   gem 'capybara', '~> 3.38'
+  gem 'capybara-lockstep', '= 2.3.1'
   gem 'selenium-webdriver', '~> 4.7'
   gem 'webdrivers', '~> 5.2'
   gem 'webmock', '~> 3.26'
