@@ -11,3 +11,31 @@ unread:
   user: standard_user
   community: sample
   is_read: false
+
+unread_suggested_edit_std:
+  content: Edit suggested on your question
+  link: <%= suggested_edit_path(ActiveRecord::FixtureSet.identify(:pending_suggested_edit)) %>
+  user: standard_user
+  community: sample
+  is_read: false
+
+unread_suggested_edit_mod:
+  content: Edit suggested on your question
+  link: <%= suggested_edit_path(ActiveRecord::FixtureSet.identify(:pending_high_trust)) %>
+  user: moderator
+  community: sample
+  is_read: false
+
+unread_new_comment_thread_std:
+  content: New comment thread on your post
+  link: <%= "#{comment_thread_path(ActiveRecord::FixtureSet.identify(:normal))}\#comment-#{ActiveRecord::FixtureSet.identify(:one)}" %>
+  user: standard_user
+  community: sample
+  is_read: false
+
+unread_new_comment_thread_mod:
+  content: New comment thread on your post
+  link: <%= "#{comment_thread_path(ActiveRecord::FixtureSet.identify(:normal_two))}\#comment-#{ActiveRecord::FixtureSet.identify(:two)}" %>
+  user: moderator
+  community: sample
+  is_read: false
