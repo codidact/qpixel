@@ -8,7 +8,7 @@ class ModWarning < ApplicationRecord
   belongs_to :author, class_name: 'User'
 
   scope :active, -> { where(active: true) }
-  scope :to, ->(user) { where(community_user: user.community_user) }
+  scope :to, ->(user) { where(community_user: user&.community_user) }
 
   # Was the warning issued with a suspension?
   # @return [Boolean] check result
