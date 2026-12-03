@@ -194,12 +194,9 @@ SET v.community_id = @new_community_id
 WHERE v.post_id IN (SELECT post_id FROM all_posts);
 
 
--- Delete flags and reactions - they probably don't apply any longer and copying them requires aligning type records.
-DELETE FROM reactions r
-WHERE r.post_id IN (SELECT post_id FROM all_posts);
-
+-- Delete flags - they probably don't apply any longer and copying them requires aligning type records.
 DELETE FROM flags f
 WHERE f.post_id IN (SELECT post_id FROM all_posts);
 
 
--- Run this script, then either RELEASE SAVEPOINT before_migration; or ROLLBACK TO SAVEPOINT before_migration;
+RELEASE SAVEPOINT before_migration;
