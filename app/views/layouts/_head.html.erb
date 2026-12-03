@@ -17,6 +17,8 @@
   js_path = SiteSetting['JSPath']
 %>
 
+<%= capybara_lockstep if defined?(Capybara::Lockstep) && Rails.env.test? %>
+
 <link rel="icon" href="<%= icon_path.present? ? icon_path : '/assets/favicon.ico' %>" />
 <link rel="search"
       type="application/opensearchdescription+xml"
