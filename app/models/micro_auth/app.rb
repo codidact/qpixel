@@ -11,7 +11,9 @@ class MicroAuth::App < ApplicationRecord
   def valid_redirect?(redirect_uri)
     valid_domain = URI(auth_domain.start_with?('http') ? auth_domain : "http://#{auth_domain}").hostname
     redirect_domain = URI(redirect_uri).hostname
-    redirect_domain.end_with? valid_domain
+    return false if valid_domain.blank? || redirect_domain.blank?
+
+    redirect_domain == valid_domain || redirect_domain.end_with?(".#{valid_domain}")
   rescue URI::InvalidURIError
     false
   end
