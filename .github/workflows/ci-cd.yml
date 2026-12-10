@@ -195,8 +195,13 @@ jobs:
     if: ${{ github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' }}
 
     steps:
+      - name: Determine number of commits to fetch
+        run: |
+          echo "NUM_COMMITS=$(echo "${{ github.event.pull_request.commits }} + 1" | bc)" >> "$GITHUB_ENV"
       - name: Checkout repo
         uses: actions/checkout@v3
+        with:
+          fetch-depth: ${{ env.NUM_COMMITS }}
       - name: Setup dependencies
         run: |
           sudo apt-get -qq update
