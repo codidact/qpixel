@@ -209,7 +209,7 @@ jobs:
       - name: Check for changes
         run: |
           bundle exec ruby lib/database_changes_checker.rb \
-            "origin/${{ github.event.pull_request.base.sha }}" \
-            "origin/${{ github.event.pull_request.head.sha }}" \
+            "${{ github.event.pull_request.base.sha }}" \
+            "${{ github.event.pull_request.head.sha }}" \
             "${{ secrets.GITHUB_TOKEN }}" \
             "${{ github.event.pull_request.number }}"
