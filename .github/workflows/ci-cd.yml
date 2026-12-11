@@ -195,8 +195,13 @@ jobs:
     if: ${{ github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' }}
 
     steps:
+      - name: Determine number of commits to fetch
+        run: |
+          echo "NUM_COMMITS=$(echo "${{ github.event.pull_request.commits }} + 1" | bc)" >> "$GITHUB_ENV"
       - name: Checkout repo
         uses: actions/checkout@v3
+        with:
+          fetch-depth: ${{ env.NUM_COMMITS }}
       - name: Setup dependencies
         run: |
           sudo apt-get -qq update
@@ -208,6 +213,8 @@ jobs:
           bundler-cache: true
       - name: Check for changes
         run: |
-          bundle exec ruby lib/database_changes_checker.rb origin/${{ github.event.pull_request.base.ref }} \
-            origin/${{ github.event.pull_request.head.ref }} ${{ secrets.GITHUB_TOKEN }} \
-            ${{ github.event.pull_request.number }}
+          bundle exec ruby lib/database_changes_checker.rb \
+            "${{ github.event.pull_request.base.sha }}" \
+            "${{ github.event.pull_request.head.sha }}" \
+            "${{ secrets.GITHUB_TOKEN }}" \
+            "${{ github.event.pull_request.number }}"

@@ -3,10 +3,14 @@ require 'octokit'
 
 module QPixel
   class DatabaseChangesChecker
+    # @param prev_head [String]
+    # @param current_head [String]
+    # @param access_token [String, nil]
+    # @param pr_number [String, Integer, nil]
     def initialize(prev_head, current_head, access_token, pr_number)
       @prev_head = prev_head
       @current_head = current_head
-      @pr_number = pr_number
+      @pr_number = pr_number.to_i
       @client = Octokit::Client.new(access_token: access_token)
     end
 
@@ -56,8 +60,8 @@ end
 if __FILE__ == $PROGRAM_NAME
   prev_head, current_head, access_token, pr_number = ARGV
 
-  if [prev_head, current_head, access_token, pr_number].any?(&:nil?)
-    puts "Missing arguments. Usage: ruby #{__FILE__} <prev_head> <current_head> <access_token> <pr_number>"
+  if [prev_head, current_head].any?(&:nil?)
+    puts "Missing arguments. Usage: ruby #{__FILE__} <prev_head> <current_head> [<access_token> <pr_number>]"
     exit 1
   end
 
@@ -70,6 +74,12 @@ if __FILE__ == $PROGRAM_NAME
     title = '### Data dump-affecting changes'
     blurb = 'This pull request changes DB schema and may affect what data is included in the data dump. Please review:'
     lines_text = lines.map { |m, l| "**#{m}**\n```ruby\n#{l.join("\n")}\n```" }.join("\n\n")
-    checker.update_comment("#{title}\n\n#{blurb}\n\n#{lines_text}")
+    comment_text = "#{title}\n\n#{blurb}\n\n#{lines_text}"
+
+    if access_token.present? && pr_number.present?
+      checker.update_comment(comment_text)
+    else
+      puts comment_text
+    end
   end
 end
