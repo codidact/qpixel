@@ -432,8 +432,10 @@ class User < ApplicationRecord
     end
   end
 
+  # Prepares the user's name for use in contexts where raw values are unsafe
+  # @return [String] safe username
   def rtl_safe_username
-    "#{username}\u202D"
+    "#{username.gsub("\u0000", '').presence || "user#{id}"}\u202D"
   end
 
   def ensure_community_user!
