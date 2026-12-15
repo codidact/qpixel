@@ -1,6 +1,6 @@
 require 'rmagick'
 
-module Users::AvatarHelper
+module AvatarHelper
   include Magick
 
   ##
@@ -25,10 +25,11 @@ module Users::AvatarHelper
     raise ArgumentError, 'Color must be set if user is not provided' if user.nil? && color.nil?
 
     if letter.nil?
-      letter = user.username[0]
+      letter = user.rtl_safe_username[0]
     end
+
     if color.nil?
-      color = "##{Digest::MD5.hexdigest(user.username)[0...6]}FF"
+      color = "##{Digest::MD5.hexdigest(user.rtl_safe_username)[0...6]}FF"
     end
 
     cache_key = if user.present?
