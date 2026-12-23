@@ -11,13 +11,14 @@ class ComplaintsHelperTest < ActionView::TestCase
     assert can_access_training?(user)
   end
 
-  test 'can_access_training? should correctly chekc access' do
+  test 'can_access_training? should correctly check access' do
     SiteSetting['OSATrainingEnabled'] = true
 
     expected = {
       basic_user: false,
       moderator: true,
-      admin: true
+      admin: true,
+      staff: true
     }
 
     expected.each_pair do |fixture, status|
