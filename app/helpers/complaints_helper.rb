@@ -47,6 +47,14 @@ module ComplaintsHelper
     value_for('statuses', key)
   end
 
+  # Can a given user access OSA training?
+  # @param user [User, nil] user to check
+  # @return [Boolean] check result
+  def can_access_training?(user)
+    osa_training_enabled = SiteSetting['OSATrainingEnabled']
+    osa_training_enabled && (user&.staff? || user&.at_least_moderator?)
+  end
+
   private
 
   def value_for(*path)

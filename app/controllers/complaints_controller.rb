@@ -260,9 +260,6 @@ class ComplaintsController < ApplicationController
   end
 
   def training_access
-    osa_training_enabled = SiteSetting['OSATrainingEnabled']
-    unless user_signed_in? && (current_user.staff? || current_user.at_least_moderator?) && osa_training_enabled
-      not_found!
-    end
+    not_found! unless helpers.can_access_training?(current_user)
   end
 end
