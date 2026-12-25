@@ -17,6 +17,26 @@ class AdvertisementControllerTest < ActionController::TestCase
     end
   end
 
+  test ':promoted_post should correctly check post access' do
+    promoted = posts(:question_one)
+    RequestContext.redis.set('network/promoted_posts',
+                             JSON.dump({ promoted.id.to_s => 28.days.from_now.to_i }))
+
+    users.each do |user|
+      sign_in user
+
+      try_promoted_post
+
+      if promoted.can_access?(user)
+        assert_response(:success)
+      else
+        assert_response(:not_found)
+      end
+
+      sign_out :user
+    end
+  end
+
   test ':specific_question for different post types' do
     { 123_456_789 => :not_found,
       posts(:question_one).id => :success,
@@ -95,6 +115,10 @@ class AdvertisementControllerTest < ActionController::TestCase
   end
 
   private
+
+  def try_promoted_post
+    get :promoted_post
+  end
 
   def try_specific_category(id)
     get :specific_category, params: { id: id, score: -1, days: 3650 }
