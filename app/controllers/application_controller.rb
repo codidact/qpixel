@@ -407,6 +407,10 @@ class ApplicationController < ActionController::Base
                          error: I18n.t('users.errors.unauthorized') },
                  status: :unauthorized
         end
+        format.any do
+          render status: :unauthorized,
+                 plain: I18n.t('users.errors.unauthorized')
+        end
       end
     end
   end

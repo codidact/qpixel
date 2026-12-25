@@ -17,7 +17,7 @@ class AdvertisementControllerTest < ActionController::TestCase
     end
   end
 
-  test 'specific_question for different post types' do
+  test ':specific_question for different post types' do
     { 123_456_789 => :not_found,
       posts(:question_one).id => :success,
       posts(:article_one).id => :success,
@@ -30,14 +30,75 @@ class AdvertisementControllerTest < ActionController::TestCase
     end
   end
 
-  test 'specific_category' do
+  test ':specific_question should correctly check post access' do
+    users.each do |user|
+      sign_in user
+
+      posts.each do |post|
+        # see post_ad for details
+        next unless post.question? || post.article?
+
+        try_specific_question(post.id)
+
+        if post.can_access?(user)
+          assert_response(:success)
+        else
+          assert_response(:not_found)
+        end
+      end
+
+      sign_out :user
+    end
+  end
+
+  test ':specific_category should correctly render advertisements' do
+    main_cat = categories(:main)
+
+    Rails.cache.delete("ca_random_category_post/#{main_cat.id}")
+
     # :specific_category uses random post selection, so we can't easily test for different post types
-    get :specific_category, params: { id: categories(:main).id, score: -1, days: 3650 }
+    try_specific_category(main_cat.id)
     assert_response(:success)
     assert_equal 'image/png', response.media_type
   end
 
+  test ':specific_category should correctly check category access' do
+    # this ensures the "happy path" is consistent
+    Post.stub_any_instance(:article?, true) do
+      users.each do |user|
+        sign_in user
+
+        user_trust_level = user.trust_level || 0
+
+        categories.each do |category|
+          Rails.cache.delete("ca_random_category_post/#{category.id}")
+
+          # see random_post_collection for details
+          next unless category.posts.undeleted.any?
+
+          try_specific_category(category.id)
+
+          category_trust_level = category.min_view_trust_level || -1
+
+          if category_trust_level <= user_trust_level
+            assert_response(:success, "Expected user #{user.name} (trust #{user_trust_level}) to have " \
+                                      "access to #{category.name} (trust #{category_trust_level})")
+          else
+            assert_response(:not_found, "Expected user #{user.name} (trust #{user_trust_level}) not to have " \
+                                        "access to #{category.name} (trust #{category_trust_level})")
+          end
+        end
+
+        sign_out :user
+      end
+    end
+  end
+
   private
+
+  def try_specific_category(id)
+    get :specific_category, params: { id: id, score: -1, days: 3650 }
+  end
 
   def try_specific_question(id)
     get :specific_question, params: { id: id }

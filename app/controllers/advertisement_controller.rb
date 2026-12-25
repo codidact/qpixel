@@ -21,16 +21,9 @@ class AdvertisementController < ApplicationController
   def specific_question
     @post = Post.unscoped.find_by(id: params[:id])
 
-    if @post.nil?
-      not_found!
-    elsif @post.question?
-      send_resp helpers.question_ad(@post)
-    elsif @post.article?
-      send_resp helpers.article_ad(@post)
-    else
-      not_found!
-      false
-    end
+    return not_found! unless @post&.can_access?(current_user)
+
+    post_ad(@post)
   end
 
   def specific_category
@@ -40,50 +33,43 @@ class AdvertisementController < ApplicationController
       random_post_collection(@category, days: params[:days]&.to_i, score: params[:score]&.to_f)
     end.sample
 
-    if @post.nil?
-      not_found!
-    elsif @post.question?
-      send_resp helpers.question_ad(@post)
-    elsif @post.article?
-      send_resp helpers.article_ad(@post)
-    else
-      not_found!
-      false
-    end
+    return not_found! unless @post&.can_access?(current_user)
+
+    post_ad(@post)
   end
 
   def random_question
     @post = Rails.cache.fetch_collection 'ca_random_hot_post', expires_in: 5.minutes do
       random_post_collection
     end.sample
-    if @post.nil?
-      return community
-    end
 
-    if @post.question?
-      send_resp helpers.question_ad(@post)
-    elsif @post.article?
-      send_resp helpers.article_ad(@post)
-    else
-      not_found!
-    end
+    return community if @post.nil?
+
+    post_ad(@post)
   end
 
   def promoted_post
     promoted = helpers.promoted_posts
-    if promoted.empty?
-      return community
-    end
+
+    return community if promoted.empty?
 
     @post = Post.unscoped.find(promoted.keys.sample)
-    if @post.article?
-      send_resp helpers.article_ad(@post)
-    else
-      send_resp helpers.question_ad(@post)
-    end
+
+    post_ad(@post)
   end
 
   private
+
+  # @param post [Post, nil] post to get an ad for
+  def post_ad(post)
+    if post&.question?
+      send_resp helpers.question_ad(post)
+    elsif post&.article?
+      send_resp helpers.article_ad(post)
+    else
+      not_found!
+    end
+  end
 
   ##
   # Select a random top-level post for advertisement. If a category is not specified, all categories where
