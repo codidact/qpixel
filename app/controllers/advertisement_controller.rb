@@ -60,6 +60,11 @@ class AdvertisementController < ApplicationController
     post_ad(@post)
   end
 
+  # @param category [Category] category to clear cache for
+  def clear_random_category_post_cache(category)
+    Rails.cache.delete("ca_random_category_post/#{category.id}")
+  end
+
   private
 
   # @param post [Post, nil] post to get an ad for

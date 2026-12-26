@@ -94,9 +94,9 @@ class AdvertisementControllerTest < ActionController::TestCase
         try_specific_question(post.id)
 
         if post.can_access?(user)
-          assert_response(:success)
+          assert_response(:success, "Expected user #{user.name} to have access to \"#{post.title}\"")
         else
-          assert_response(:not_found)
+          assert_response(:not_found, "Expected user #{user.name} not to have access to \"#{post.title}\"")
         end
       end
 
@@ -107,38 +107,48 @@ class AdvertisementControllerTest < ActionController::TestCase
   test ':specific_category should correctly render advertisements' do
     main_cat = categories(:main)
 
-    Rails.cache.delete("ca_random_category_post/#{main_cat.id}")
-
+    @controller.clear_random_category_post_cache(main_cat)
     # :specific_category uses random post selection, so we can't easily test for different post types
     try_specific_category(main_cat.id)
+
     assert_response(:success)
     assert_equal 'image/png', response.media_type
   end
 
+  test ':specific_category should correctly provide anonymous access' do
+    Post.stub_any_instance(:article?, true) do
+      categories.each do |category|
+        # see random_post_collection for details
+        next unless category.posts.undeleted.any?
+
+        @controller.clear_random_category_post_cache(category)
+        try_specific_category(category.id)
+
+        if category.can_access?(nil)
+          assert_response(:success, "Expected anonymous users to have access to \"#{category.name}\"")
+        else
+          assert_response(:not_found, "Expected anonymous users to not have access to \"#{category.name}\"")
+        end
+      end
+    end
+  end
+
   test ':specific_category should correctly check category access' do
-    # this ensures the "happy path" is consistent
     Post.stub_any_instance(:article?, true) do
       users.each do |user|
         sign_in user
 
-        user_trust_level = user.trust_level || 0
-
         categories.each do |category|
-          Rails.cache.delete("ca_random_category_post/#{category.id}")
-
           # see random_post_collection for details
           next unless category.posts.undeleted.any?
 
+          @controller.clear_random_category_post_cache(category)
           try_specific_category(category.id)
 
-          category_trust_level = category.min_view_trust_level || -1
-
-          if category_trust_level <= user_trust_level
-            assert_response(:success, "Expected user #{user.name} (trust #{user_trust_level}) to have " \
-                                      "access to #{category.name} (trust #{category_trust_level})")
+          if category&.can_access?(user)
+            assert_response(:success, "Expected user #{user.name} to have access to \"#{category.name}\"")
           else
-            assert_response(:not_found, "Expected user #{user.name} (trust #{user_trust_level}) not to have " \
-                                        "access to #{category.name} (trust #{category_trust_level})")
+            assert_response(:not_found, "Expected user #{user.name} not to have access to \"#{category.name}\"")
           end
         end
 
