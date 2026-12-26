@@ -1,7 +1,9 @@
 require 'test_helper'
+require 'posts_test_helpers'
 
 class AdvertisementControllerTest < ActionController::TestCase
   include Devise::Test::ControllerHelpers
+  include PostsTestHelpers
 
   test 'index should return html' do
     get :index
@@ -17,10 +19,26 @@ class AdvertisementControllerTest < ActionController::TestCase
     end
   end
 
+  test ':promoted_post should correctly provide anonymous access' do
+    posts.each do |post|
+      # see post_ad for details
+      next unless post.question? || post.article?
+
+      set_promoted_post(post, 28.days)
+
+      try_promoted_post
+
+      if post.can_access?(nil)
+        assert_response(:success, "Expected anonymous users to have access to \"#{post.title}\"")
+      else
+        assert_response(:not_found, "Expected anonymous users to not have access to \"#{post.title}\"")
+      end
+    end
+  end
+
   test ':promoted_post should correctly check post access' do
     promoted = posts(:question_one)
-    RequestContext.redis.set('network/promoted_posts',
-                             JSON.dump({ promoted.id.to_s => 28.days.from_now.to_i }))
+    set_promoted_post(promoted, 28.days)
 
     users.each do |user|
       sign_in user

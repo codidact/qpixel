@@ -55,6 +55,8 @@ class AdvertisementController < ApplicationController
 
     @post = Post.unscoped.find(promoted.keys.sample)
 
+    return not_found! unless @post&.can_access?(current_user)
+
     post_ad(@post)
   end
 
