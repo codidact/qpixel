@@ -82,6 +82,13 @@ sample_staff:
   is_moderator: false
   reputation: 1
 
+sample_other_staff:
+  user: other_staff
+  community: sample
+  is_admin: false
+  is_moderator: false
+  reputation: 1
+
 sample_deleted_account:
   user: deleted_account
   community: sample

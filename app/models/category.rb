@@ -27,6 +27,15 @@ class Category < ApplicationRecord
             'pink',
             'red'].freeze
 
+  # Can the user access the category at all?
+  # @param user [User, Nil] user to check access for
+  # @return [Boolean] check result
+  def can_access?(user)
+    category_trust_level = min_view_trust_level || -1
+    user_trust_level = user&.trust_level || 0
+    user_trust_level >= category_trust_level
+  end
+
   # Is the category set as the homepage?
   # @return [Boolean] check result
   def homepage?
