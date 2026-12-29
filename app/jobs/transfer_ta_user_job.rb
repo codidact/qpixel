@@ -1,13 +1,11 @@
 class TransferTaUserJob < ApplicationJob
   queue_as :default
 
-
   # Transfers posts from a TopAnswers imported user to a local user.
   # Do individually after manual verification. Default is a dry run;
   # use commit: true to really do it.
   # @param options [Hash] supports (and requires) community_id, ta_user, local_user.  Supports commit (boolean).
   def perform(**options)
-
     cid = options[:community_id]
     taid = options[:ta_user]
     localid = options[:local_user]
@@ -19,11 +17,11 @@ class TransferTaUserJob < ApplicationJob
 
     com = Community.find(cid)
     RequestContext.community = com
-    
+
     ta = User.find(taid)
-    ta_cu = CommunityUser.where(user_id = taid).where(community_id = cid).first
+    CommunityUser.where(taid).where(cid).first
     local = User.find(localid)
-    local_cu = CommunityUser.where(user_id = localid).where(community_id = cid).first
+    CommunityUser.where(localid).where(cid).first
 
     if ta.nil? || local.nil?
       print "Missing one or both users on target community. Exiting. \n"
@@ -31,7 +29,7 @@ class TransferTaUserJob < ApplicationJob
     end
 
     # Ensure that we do not move posts from active accounts.
-    if ta.sign_in_count > 0
+    if ta.sign_in_count.positive?
       print "Source account is in use. Exiting. \n"
       return
     end
@@ -51,7 +49,5 @@ class TransferTaUserJob < ApplicationJob
     else
       print "Run with commit: true to make these changes. \n"
     end
-    
   end
-
 end
