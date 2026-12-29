@@ -42,10 +42,8 @@ class TransferTaUserJob < ApplicationJob
       return
     end
 
-    # Note: this is not scoped by community.  Imported TA accounts only
-    # exist in one community so that's fine, but do not repurpose this script
-    # for other "move posts from A to B" cases without handling this.
-    xfer_posts = ta.posts
+    xfer_posts = ta.posts.where(community_id: cid)
+    
     print "Transfer #{xfer_posts.count} posts from #{taid} (#{ta.username}) to #{localid} (#{local.username}) \n"
 
     if options[:commit]
