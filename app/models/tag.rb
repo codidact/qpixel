@@ -160,7 +160,21 @@ class Tag < ApplicationRecord
   end
 
   def synonym_unique
-    if TagSynonym.joins(:tag).where(tags: { community_id: community_id }).exists?(name: name)
+    return if name.blank?
+
+    # A synonym being removed in the same save does not block the name, and
+    # capitalisation does not make a name different.
+    excluded_ids = tag_synonyms.target.select(&:marked_for_destruction?).map(&:id).compact
+    synonyms = TagSynonym.joins(:tag)
+                         .where(tags: { community_id: community_id })
+                         .where('LOWER(tag_synonyms.name) = ?', name.downcase)
+    synonyms = synonyms.where.not(id: excluded_ids) if excluded_ids.any?
+
+    own_synonym = tag_synonyms.target.any? do |synonym|
+      !synonym.marked_for_destruction? && synonym.name.to_s.downcase == name.downcase
+    end
+
+    if own_synonym || synonyms.exists?
       errors.add(:base, "A tag synonym with the name #{name} already exists.")
     end
   end
