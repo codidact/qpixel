@@ -52,6 +52,12 @@ class TransferTaUserJob < ApplicationJob
           p.reassign_user(local)
           p.remove_attribution_notice!
         end
+        AuditLog.admin_audit(
+          comment: "Transferred posts from TA user ##{taid} to local user ##{localid}",
+          event_type: 'profile_transfer',
+          related: local,
+          user: User.system
+        )
         DeleteUserJob.perform_later(ta, User.system, perform_spam_check: false)
         local.update(transferred_content: true)
       end
