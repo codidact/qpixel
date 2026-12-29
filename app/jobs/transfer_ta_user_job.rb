@@ -3,13 +3,14 @@ class TransferTaUserJob < ApplicationJob
 
   # Transfers posts from a TopAnswers imported user to a local user.
   # Do individually after manual verification. Default is a dry run;
-  # use commit: true to really do it.
-  # @param options [Hash] supports (and requires) community_id, ta_user, local_user.  Supports commit (boolean).
+  # use dry_run: false to really do it.
+  # @param options [Hash] supports (and requires) community_id, ta_user, local_user.  Supports dry_run (boolean).
   def perform(**options)
     cid = options[:community_id]
     taid = options[:ta_user]
     localid = options[:local_user]
-
+    commit = options[:dry_run] == false
+    
     if [cid, taid, localid].any?(&:blank?)
       print "Required args: community_id, ta_user, local_user. Exiting. \n"
       return
@@ -46,7 +47,7 @@ class TransferTaUserJob < ApplicationJob
 
     print "Transfer #{xfer_posts.count} posts from #{taid} (#{ta.username}) to #{localid} (#{local.username}) \n"
 
-    if options[:commit]
+    if commit
       ApplicationRecord.transaction do
         xfer_posts.each do |p|
           p.reassign_user(local)
@@ -62,7 +63,7 @@ class TransferTaUserJob < ApplicationJob
         local.update(transferred_content: true)
       end
     else
-      print "Run with commit: true to make these changes. \n"
+      print "Run with dry_run: false to make these changes. \n"
     end
   end
 end
