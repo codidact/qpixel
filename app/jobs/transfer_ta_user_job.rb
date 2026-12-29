@@ -10,21 +10,29 @@ class TransferTaUserJob < ApplicationJob
     taid = options[:ta_user]
     localid = options[:local_user]
 
-    if cid.nil? || taid.nil? || localid.nil?
+    if [cid, taid, localid].any?(&:blank?)
       print "Required args: community_id, ta_user, local_user. Exiting. \n"
       return
     end
 
-    com = Community.find(cid)
-    RequestContext.community = com
+    community = Community.find_by(id: cid)
 
-    ta = User.find(taid)
-    CommunityUser.where(taid).where(cid).first
-    local = User.find(localid)
-    CommunityUser.where(localid).where(cid).first
+    if community.blank?
+      print "Community #{cid} is missing. Exiting."
+      return
+    end
 
-    if ta.nil? || local.nil?
-      print "Missing one or both users on target community. Exiting. \n"
+    RequestContext.community = community
+
+    ta = User.find_by(id: taid)
+    if ta.nil?
+      print "TA user (source for posts) not found. Exiting. \n"
+      return
+    end
+
+    local = User.find_by(id: localid)
+    if local.nil?
+      print "Local user (destination for posts) not found. Exiting. \n"
       return
     end
 
@@ -34,6 +42,9 @@ class TransferTaUserJob < ApplicationJob
       return
     end
 
+    # Note: this is not scoped by community.  Imported TA accounts only
+    # exist in one community so that's fine, but do not repurpose this script
+    # for other "move posts from A to B" cases without handling this.
     xfer_posts = ta.posts
     print "Transfer #{xfer_posts.count} posts from #{taid} (#{ta.username}) to #{localid} (#{local.username}) \n"
 
@@ -43,7 +54,7 @@ class TransferTaUserJob < ApplicationJob
           p.reassign_user(local)
           p.remove_attribution_notice!
         end
-        DeleteUserJob.perform_later(ta, User.find(-1), perform_spam_check: false)
+        DeleteUserJob.perform_later(ta, User.system, perform_spam_check: false)
         local.update(transferred_content: true)
       end
     else
