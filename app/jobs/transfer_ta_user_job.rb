@@ -43,7 +43,7 @@ class TransferTaUserJob < ApplicationJob
     end
 
     xfer_posts = ta.posts.where(community_id: cid)
-    
+
     print "Transfer #{xfer_posts.count} posts from #{taid} (#{ta.username}) to #{localid} (#{local.username}) \n"
 
     if options[:commit]
