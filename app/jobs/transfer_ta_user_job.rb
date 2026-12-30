@@ -10,7 +10,7 @@ class TransferTaUserJob < ApplicationJob
     taid = options[:ta_user]
     localid = options[:local_user]
     commit = options[:dry_run] == false
-    
+
     if [cid, taid, localid].any?(&:blank?)
       print "Required args: community_id, ta_user, local_user. Exiting. \n"
       return
