@@ -402,7 +402,7 @@ divisive_answer:
   upvote_count: 4
   downvote_count: 2
 
-imported_anser:
+imported_answer:
   post_type: answer
   body: This is an answer imported from TopAnswers. Posted by ta_import.
   body_markdown: This is an answer imported from TopAnswers. Posted by ta_import.
