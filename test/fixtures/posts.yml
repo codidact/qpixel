@@ -402,6 +402,22 @@ divisive_answer:
   upvote_count: 4
   downvote_count: 2
 
+imported_anser:
+  post_type: answer
+  body: This is an answer imported from TopAnswers. Posted by ta_import.
+  body_markdown: This is an answer imported from TopAnswers. Posted by ta_import.
+  score: 0.6
+  parent: question_one
+  user: ta_import
+  community: sample
+  category: main
+  license: cc_by_sa
+  upvote_count: 1
+  downvote_count: 0
+  att_source: https://topanswers.xyz/tex?q=8191#a7787
+  att_license_name: CC BY-NC-SA 4.0 (original code also LPPL Version 1.3c or later)
+  att_license_link: https://creativecommons.org/licenses/by-nc-sa/4.0
+
 policy_doc:
   post_type: policy_doc
   body: PD - This is a policy document called "Terms of Service", or "tos" for short.
