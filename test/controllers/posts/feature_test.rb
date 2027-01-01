@@ -43,7 +43,7 @@ class PostsControllerTest < ActionController::TestCase
         assert_equal user.at_least_moderator?, post.featured?,
                      "Unexpected outcome for user '#{user}'"
 
-        next if user.at_least_moderator? || user.deleted? || user.community_user.deleted?
+        next if user.at_least_moderator? || user.deleted_on_current_community?
 
         case format
         when :html

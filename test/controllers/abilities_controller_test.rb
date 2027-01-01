@@ -96,7 +96,7 @@ class AbilitiesControllerTest < ActionController::TestCase
       sign_in user
       try_update_ability(ability, description: description)
 
-      if user.deleted? || user.community_user.deleted?
+      if user.deleted_on_current_community?
         assert_redirected_to_sign_in
       elsif user.can_edit_abilities?
         assert_redirected_to ability_url(id: ability.internal_id)

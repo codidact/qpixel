@@ -260,6 +260,13 @@ class User < ApplicationRecord
       (post_type.is_freely_editable && privilege?('unrestricted'))
   end
 
+  # Is the user deleted on the current community?
+  # Soft-deleted users count as deleted on any community
+  # @return [Boolean] check result
+  def deleted_on_current_community?
+    deleted? || community_user&.deleted?
+  end
+
   # Checks if one of the persisted changes affects trust_level
   # @return [Boolean] check result
   def saved_change_affects_trust_level?

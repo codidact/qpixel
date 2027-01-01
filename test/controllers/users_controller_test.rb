@@ -232,7 +232,7 @@ class UsersControllerTest < ActionController::TestCase
       sign_in user
       get :my_activity
 
-      if user.deleted? || user.community_user.deleted?
+      if user.deleted_on_current_community?
         assert_redirected_to_sign_in
       else
         assert_redirected_to user_activity_path(user), "user #{user.name} is incorrectly redirected"
@@ -247,7 +247,7 @@ class UsersControllerTest < ActionController::TestCase
       sign_in user
       get :my_network
 
-      if user.deleted? || user.community_user.deleted?
+      if user.deleted_on_current_community?
         assert_redirected_to_sign_in
       else
         assert_redirected_to network_path(user), "user #{user.name} is incorrectly redirected"
@@ -262,7 +262,7 @@ class UsersControllerTest < ActionController::TestCase
       sign_in user
       get :my_vote_summary
 
-      if user.deleted? || user.community_user.deleted?
+      if user.deleted_on_current_community?
         assert_redirected_to_sign_in
       else
         assert_redirected_to vote_summary_path(user), "user #{user.name} is incorrectly redirected"
