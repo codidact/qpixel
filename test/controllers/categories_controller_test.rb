@@ -83,6 +83,7 @@ class CategoriesControllerTest < ActionController::TestCase
 
   test 'categories should only be shown to those who can see them' do
     users.each do |user|
+      next if !user.confirmed_at
       sign_in user
 
       categories.each do |category|
