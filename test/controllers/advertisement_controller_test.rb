@@ -45,7 +45,9 @@ class AdvertisementControllerTest < ActionController::TestCase
 
       try_promoted_post
 
-      if promoted.can_access?(user)
+      if !user.confirmed?
+        assert_response(:unauthorized)
+      elsif promoted.can_access?(user)
         assert_response(:success)
       else
         assert_response(:not_found)
