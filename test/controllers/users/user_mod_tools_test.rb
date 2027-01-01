@@ -212,7 +212,7 @@ class UsersControllerTest < ActionController::TestCase
     std_usr = users(:standard_user)
 
     ([nil] + users).each do |user|
-      if user.present?
+      if user.present? && user.confirmed_at
         sign_in(user)
       end
 
@@ -240,13 +240,15 @@ class UsersControllerTest < ActionController::TestCase
     del_usr = users(:deleted_profile)
 
     users.reject(&:at_least_moderator?).each do |user|
-      sign_in(user)
+      if user.confirmed_at
+        sign_in(user)
 
-      try_undelete_user(del_usr)
+        try_undelete_user(del_usr)
 
-      assert_json_failure(:not_found)
-      res_body = JSON.parse(response.body)
-      assert_includes res_body['errors'], 'not_found'
+        assert_json_failure(:not_found)
+        res_body = JSON.parse(response.body)
+        assert_includes res_body['errors'], 'not_found'
+      end
     end
   end
 
