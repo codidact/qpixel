@@ -21,40 +21,48 @@ class TransferTaUserJobTest < ActiveJob::TestCase
     assert_not_audit_log('profile_transfer')
   end
 
-  test 'should do nothing if source user is not specified' do
+  test 'should do nothing if source user is not specified or missing' do
     community = communities(:sample)
     local_user = users(:basic_user)
 
-    perform_enqueued_jobs do
-      TransferTaUserJob.perform_later(community_id: community.id,
-                                      ta_user: nil,
-                                      local_user: local_user.id,
-                                      dry_run: false)
+    [nil, -2].each_with_index do |source_uid, idx|
+      assert_not User.exists?(id: source_uid) if source_uid.present?
+
+      perform_enqueued_jobs do
+        TransferTaUserJob.perform_later(community_id: community.id,
+                                        ta_user: source_uid,
+                                        local_user: local_user.id,
+                                        dry_run: false)
+      end
+
+      local_user.reload
+
+      assert_performed_jobs(idx + 1)
+      assert_not local_user.transferred_content
+      assert_not_audit_log('profile_transfer')
     end
-
-    local_user.reload
-
-    assert_performed_jobs 1
-    assert_not local_user.transferred_content
-    assert_not_audit_log('profile_transfer')
   end
 
-  test 'should do nothing if target user is not specified' do
+  test 'should do nothing if target user is not specified or missing' do
     community = communities(:sample)
     ta_user = users(:ta_import)
 
-    perform_enqueued_jobs do
-      TransferTaUserJob.perform_later(community_id: community.id,
-                                      ta_user: ta_user.id,
-                                      local_user: nil,
-                                      dry_run: false)
+    [nil, -2].each_with_index do |target_uid, idx|
+      assert_not User.exists?(id: target_uid) if target_uid.present?
+
+      perform_enqueued_jobs do
+        TransferTaUserJob.perform_later(community_id: community.id,
+                                        ta_user: ta_user.id,
+                                        local_user: target_uid,
+                                        dry_run: false)
+      end
+
+      ta_user.reload
+
+      assert_performed_jobs(idx + 1)
+      assert_not ta_user.deleted?
+      assert_not_audit_log('profile_transfer')
     end
-
-    ta_user.reload
-
-    assert_performed_jobs 1
-    assert_not ta_user.deleted?
-    assert_not_audit_log('profile_transfer')
   end
 
   test 'should dry-run job without changing data' do
