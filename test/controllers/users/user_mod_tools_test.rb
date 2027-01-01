@@ -241,6 +241,7 @@ class UsersControllerTest < ActionController::TestCase
 
     users.reject(&:at_least_moderator?).each do |user|
       next unless user.confirmed_at
+
       sign_in(user)
 
       try_undelete_user(del_usr)

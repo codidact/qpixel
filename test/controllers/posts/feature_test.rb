@@ -35,6 +35,7 @@ class PostsControllerTest < ActionController::TestCase
 
     users.each do |user|
       next unless user.confirmed_at
+
       sign_in(user)
 
       [:html, :json].each do |format|

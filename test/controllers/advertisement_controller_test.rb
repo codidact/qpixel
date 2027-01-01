@@ -88,6 +88,7 @@ class AdvertisementControllerTest < ActionController::TestCase
   test ':specific_question should correctly check post access' do
     users.each do |user|
       next unless user.confirmed_at
+
       sign_in user
 
       posts.each do |post|
@@ -140,6 +141,7 @@ class AdvertisementControllerTest < ActionController::TestCase
     Post.stub_any_instance(:article?, true) do
       users.each do |user|
         next unless user.confirmed_at
+
         sign_in user
 
         categories.each do |category|

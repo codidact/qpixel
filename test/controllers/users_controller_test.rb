@@ -230,6 +230,7 @@ class UsersControllerTest < ActionController::TestCase
   test 'my_activity should redirect to user activity or to sign in for anonymous access' do
     users.each do |user|
       next unless user.confirmed_at
+
       sign_in user
       get :my_activity
 
@@ -246,6 +247,7 @@ class UsersControllerTest < ActionController::TestCase
   test 'my_network should redirect to user network profile or to sign in for anonymous access' do
     users.each do |user|
       next unless user.confirmed_at
+
       sign_in user
       get :my_network
 
@@ -262,6 +264,7 @@ class UsersControllerTest < ActionController::TestCase
   test 'my_vote_summary should redirect to user summary or to sign in for anonymous access' do
     users.each do |user|
       next unless user.confirmed_at
+
       sign_in user
       get :my_vote_summary
 
