@@ -12,14 +12,14 @@ class TransferTaUserJob < ApplicationJob
     commit = options[:dry_run] == false
 
     if [cid, taid, localid].any?(&:blank?)
-      print "Required args: community_id, ta_user, local_user. Exiting. \n"
+      logger.fatal "Required args: community_id, ta_user, local_user. Exiting."
       return
     end
 
     community = Community.find_by(id: cid)
 
     if community.blank?
-      print "Community #{cid} is missing. Exiting."
+      logger.debug "Community #{cid} is missing. Exiting."
       return
     end
 
@@ -27,25 +27,27 @@ class TransferTaUserJob < ApplicationJob
 
     ta = User.find_by(id: taid)
     if ta.nil?
-      print "TA user (source for posts) not found. Exiting. \n"
+      logger.debug "TA user (source for posts) not found. Exiting."
       return
     end
 
     local = User.find_by(id: localid)
     if local.nil?
-      print "Local user (destination for posts) not found. Exiting. \n"
+      logger.debug "Local user (destination for posts) not found. Exiting."
       return
     end
 
     # Ensure that we do not move posts from active accounts.
     if ta.sign_in_count.positive?
-      print "Source account is in use. Exiting. \n"
+      logger.debug "Source account is in use. Exiting."
       return
     end
 
     xfer_posts = ta.posts.where(community_id: cid)
 
-    print "Transfer #{xfer_posts.count} posts from #{taid} (#{ta.username}) to #{localid} (#{local.username}) \n"
+    logger.info "Transfer #{xfer_posts.count} posts " \
+                "from #{taid} (#{ta.username}) " \
+                "to #{localid} (#{local.username})"
 
     if commit
       ApplicationRecord.transaction do
@@ -63,7 +65,7 @@ class TransferTaUserJob < ApplicationJob
         local.update(transferred_content: true)
       end
     else
-      print "Run with dry_run: false to make these changes. \n"
+      logger.info "Run with dry_run: false to make these changes."
     end
   end
 end
