@@ -12,7 +12,7 @@ class TransferTaUserJob < ApplicationJob
     commit = options[:dry_run] == false
 
     if [cid, taid, localid].any?(&:blank?)
-      logger.fatal "Required args: community_id, ta_user, local_user. Exiting."
+      logger.fatal 'Required args: community_id, ta_user, local_user. Exiting.'
       return
     end
 
@@ -27,19 +27,19 @@ class TransferTaUserJob < ApplicationJob
 
     ta = User.find_by(id: taid)
     if ta.nil?
-      logger.debug "TA user (source for posts) not found. Exiting."
+      logger.debug 'TA user (source for posts) not found. Exiting.'
       return
     end
 
     local = User.find_by(id: localid)
     if local.nil?
-      logger.debug "Local user (destination for posts) not found. Exiting."
+      logger.debug 'Local user (destination for posts) not found. Exiting.'
       return
     end
 
     # Ensure that we do not move posts from active accounts.
     if ta.sign_in_count.positive?
-      logger.debug "Source account is in use. Exiting."
+      logger.debug 'Source account is in use. Exiting.'
       return
     end
 
@@ -65,7 +65,7 @@ class TransferTaUserJob < ApplicationJob
         local.update(transferred_content: true)
       end
     else
-      logger.info "Run with dry_run: false to make these changes."
+      logger.info 'Run with dry_run: false to make these changes.'
     end
   end
 end
