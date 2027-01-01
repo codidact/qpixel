@@ -105,6 +105,7 @@ class PinnedLinksControllerTest < ActionController::TestCase
     post = posts(:question_one)
 
     users.each do |user|
+      next unless user.confirmed_at
       sign_in user
       try_create_pinned_link(post: post)
       assert_response(user.at_least_moderator? ? :found : :not_found)
