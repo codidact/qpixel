@@ -1,24 +1,28 @@
 require 'test_helper'
 
 class TransferTaUserJobTest < ActiveJob::TestCase
-  test 'should do nothing if community is not specified' do
+  test 'should do nothing if community is not specified or missing' do
     local_user = users(:basic_user)
     ta_user = users(:ta_import)
 
-    perform_enqueued_jobs do
-      TransferTaUserJob.perform_later(community_id: nil,
-                                      ta_user: ta_user.id,
-                                      local_user: local_user.id,
-                                      dry_run: false)
+    [nil, -2].each_with_index do |cid, idx|
+      assert_not Community.exists?(id: cid) if cid.present?
+
+      perform_enqueued_jobs do
+        TransferTaUserJob.perform_later(community_id: cid,
+                                        ta_user: ta_user.id,
+                                        local_user: local_user.id,
+                                        dry_run: false)
+      end
+
+      local_user.reload
+      ta_user.reload
+
+      assert_performed_jobs(idx + 1)
+      assert_not ta_user.deleted?
+      assert_not local_user.transferred_content
+      assert_not_audit_log('profile_transfer')
     end
-
-    local_user.reload
-    ta_user.reload
-
-    assert_performed_jobs 1
-    assert_not ta_user.deleted?
-    assert_not local_user.transferred_content
-    assert_not_audit_log('profile_transfer')
   end
 
   test 'should do nothing if source user is not specified or missing' do
