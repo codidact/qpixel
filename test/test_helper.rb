@@ -160,12 +160,19 @@ class ActiveSupport::TestCase
     log_entry = AuditLog.where(event_type: event_type, related: related)
                         .order(created_at: :desc)
                         .last
-    assert_not_nil(log_entry)
+    assert_not_nil(log_entry, "Expected audit log of type #{event_type}")
     assert_equal event_type, log_entry['event_type']
 
     unless related.present?
       assert_nil(log_entry['related_id'])
     end
+  end
+
+  def assert_not_audit_log(event_type, related: nil)
+    log_entry = AuditLog.where(event_type: event_type, related: related)
+                        .order(created_at: :desc)
+                        .last
+    assert_nil(log_entry, "Expected no audit log of type #{event_type}")
   end
 
   def assert_draft_deleted(user, path, *fields)

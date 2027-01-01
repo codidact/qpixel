@@ -1,6 +1,62 @@
 require 'test_helper'
 
 class TransferTaUserJobTest < ActiveJob::TestCase
+  test 'should do nothing if community is not specified' do
+    local_user = users(:basic_user)
+    ta_user = users(:ta_import)
+
+    perform_enqueued_jobs do
+      TransferTaUserJob.perform_later(community_id: nil,
+                                      ta_user: ta_user.id,
+                                      local_user: local_user.id,
+                                      dry_run: false)
+    end
+
+    local_user.reload
+    ta_user.reload
+
+    assert_performed_jobs 1
+    assert_not ta_user.deleted?
+    assert_not local_user.transferred_content
+    assert_not_audit_log('profile_transfer')
+  end
+
+  test 'should do nothing if source user is not specified' do
+    community = communities(:sample)
+    local_user = users(:basic_user)
+
+    perform_enqueued_jobs do
+      TransferTaUserJob.perform_later(community_id: community.id,
+                                      ta_user: nil,
+                                      local_user: local_user.id,
+                                      dry_run: false)
+    end
+
+    local_user.reload
+
+    assert_performed_jobs 1
+    assert_not local_user.transferred_content
+    assert_not_audit_log('profile_transfer')
+  end
+
+  test 'should do nothing if target user is not specified' do
+    community = communities(:sample)
+    ta_user = users(:ta_import)
+
+    perform_enqueued_jobs do
+      TransferTaUserJob.perform_later(community_id: community.id,
+                                      ta_user: ta_user.id,
+                                      local_user: nil,
+                                      dry_run: false)
+    end
+
+    ta_user.reload
+
+    assert_performed_jobs 1
+    assert_not ta_user.deleted?
+    assert_not_audit_log('profile_transfer')
+  end
+
   test 'should dry-run job without changing data' do
     ta_user = users(:ta_import)
     new_user = users(:basic_user)
@@ -10,7 +66,9 @@ class TransferTaUserJobTest < ActiveJob::TestCase
     new_updated = new_user.updated_at
 
     perform_enqueued_jobs do
-      TransferTaUserJob.perform_later(community_id: com.id, ta_user: ta_user.id, local_user: new_user.id)
+      TransferTaUserJob.perform_later(community_id: com.id,
+                                      ta_user: ta_user.id,
+                                      local_user: new_user.id)
     end
 
     ta_user.reload
@@ -32,7 +90,10 @@ class TransferTaUserJobTest < ActiveJob::TestCase
     post = ta_user.posts.first
 
     perform_enqueued_jobs do
-      TransferTaUserJob.perform_later(community_id: com.id, ta_user: ta_user.id, local_user: new_user.id, dry_run: false)
+      TransferTaUserJob.perform_later(community_id: com.id,
+                                      ta_user: ta_user.id,
+                                      local_user: new_user.id,
+                                      dry_run: false)
     end
 
     ta_user.reload
@@ -53,7 +114,10 @@ class TransferTaUserJobTest < ActiveJob::TestCase
     user2_update = user2.updated_at
 
     perform_enqueued_jobs do
-      TransferTaUserJob.perform_later(community_id: com.id, ta_user: user1.id, local_user: user2.id, dry_run: false)
+      TransferTaUserJob.perform_later(community_id: com.id,
+                                      ta_user: user1.id,
+                                      local_user: user2.id,
+                                      dry_run: false)
     end
 
     user1.reload
@@ -70,7 +134,10 @@ class TransferTaUserJobTest < ActiveJob::TestCase
     post = ta_user.posts.first
 
     perform_enqueued_jobs do
-      TransferTaUserJob.perform_later(community_id: com.id, ta_user: ta_user.id, local_user: new_user.id, dry_run: false)
+      TransferTaUserJob.perform_later(community_id: com.id,
+                                      ta_user: ta_user.id,
+                                      local_user: new_user.id,
+                                      dry_run: false)
     end
 
     post.reload
