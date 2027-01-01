@@ -185,3 +185,10 @@ bad_ip_cidr:
   is_admin: false
   is_moderator: false
   reputation: 1
+
+ta_import_user:
+  user: ta_import
+  community: sample
+  is_admin: false
+  is_moderator: false
+  reputation: 1
