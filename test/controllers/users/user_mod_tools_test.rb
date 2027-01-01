@@ -240,7 +240,7 @@ class UsersControllerTest < ActionController::TestCase
     del_usr = users(:deleted_profile)
 
     users.reject(&:at_least_moderator?).each do |user|
-      next if !user.confirmed_at
+      next unless user.confirmed_at
       sign_in(user)
 
       try_undelete_user(del_usr)

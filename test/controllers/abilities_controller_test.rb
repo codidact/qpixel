@@ -92,7 +92,7 @@ class AbilitiesControllerTest < ActionController::TestCase
 
     users.each do |user|
       description = "#{user.name}'s edit"
-      next if !user.confirmed_at
+      next unless user.confirmed_at
 
       sign_in user
       try_update_ability(ability, description: description)

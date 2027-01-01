@@ -20,20 +20,19 @@ class UsersControllerTest < ActionController::TestCase
     filter = filters(:system)
 
     users.each do |user|
-      if user.confirmed_at
-        sign_in user
+      next unless user.confirmed_at
+      sign_in user
 
-        name = "system_#{user.name}"
-        Filter.create!(filter.dup.attributes.merge({ name: name,
-                                                     user: User.system }))
+      name = "system_#{user.name}"
+      Filter.create!(filter.dup.attributes.merge({ name: name,
+                                                   user: User.system }))
 
-        try_delete_filter(name: name, system: true)
+      try_delete_filter(name: name, system: true)
 
-        if user.global_admin?
-          assert_json_success
-        else
-          assert_json_failure(:bad_request)
-        end
+      if user.global_admin?
+        assert_json_success
+      else
+        assert_json_failure(:bad_request)
       end
     end
   end

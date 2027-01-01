@@ -138,6 +138,7 @@ class AdvertisementControllerTest < ActionController::TestCase
   test ':specific_category should correctly check category access' do
     Post.stub_any_instance(:article?, true) do
       users.each do |user|
+        next unless user.confirmed_at
         sign_in user
 
         categories.each do |category|

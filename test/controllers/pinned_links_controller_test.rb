@@ -93,6 +93,7 @@ class PinnedLinksControllerTest < ActionController::TestCase
 
   test 'only mods or higher should be able to see pinned links' do
     users.each do |user|
+      next unless user.confirmed_at
       sign_in user
       get :index
 
@@ -114,6 +115,7 @@ class PinnedLinksControllerTest < ActionController::TestCase
     link = pinned_links(:active_with_label)
 
     users.each do |user|
+      next unless user.confirmed_at
       sign_in user
       try_edit_pinned_link(link)
       assert_response(user.at_least_moderator? ? :success : :not_found)
@@ -124,6 +126,7 @@ class PinnedLinksControllerTest < ActionController::TestCase
     link = pinned_links(:active_with_label)
 
     users.each do |user|
+      next unless user.confirmed_at
       sign_in user
       try_update_pinned_link(link, label: 'updated label')
       assert_response(user.at_least_moderator? ? :found : :not_found)

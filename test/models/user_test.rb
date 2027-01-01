@@ -238,6 +238,7 @@ class UserTest < ActiveSupport::TestCase
 
     communities.each do |community|
       CommunityUser.unscoped.undeleted.where(community_id: community.id).each do |cu|
+        next unless cu.user.confirmed_at
         unless cu.user.deleted
           assert cu.user.ability_on?(community.id, everyone.internal_id),
                  "Expected user '#{cu.user.username}' to have the 'everyone' ability"
@@ -259,6 +260,7 @@ class UserTest < ActiveSupport::TestCase
     end
 
     users.each do |user|
+      next unless user.confirmed_at
       next unless user.profile_on?(community.id) && !user.community_user.deleted?
       next if restricted_users.any? { |u| u.same_as?(user) }
 

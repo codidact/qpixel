@@ -11,7 +11,7 @@ class CommentsControllerTest < ActionController::TestCase
     users.each do |user|
       next unless user.profile_on?(RequestContext.community)
       next if user.deleted? || user.community_user.deleted?
-      next if !user.confirmed_at
+      next unless user.confirmed_at
 
       sign_in user
       try_follow_thread(thread)
