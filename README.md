@@ -14,11 +14,19 @@
 Rails-based version of our core software, powering [codidact.com](https://codidact.com). Currently under active development towards MVP.
 
 ## Table of Contents
+- [AI Policy](#ai-policy)
 - [Features](#features)
 - [Community](#community)
 - [Contributing](#contributing)
 - [Installation](#installation)
 - [License](#license)
+
+## AI Policy
+We welcome new contributors and would love to help you learn your way around QPixel and become part of the team, however
+**AI-generated contributions are not permitted to this repository.** AI agents may _only_ be used to assist in planning
+or debugging, and must not be used to generate code. Any code submitted must be solely human work.
+
+AI-generated contributions submitted anyway in violation of this policy will be closed without further discussion.
 
 ## Features
 
