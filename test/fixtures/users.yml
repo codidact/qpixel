@@ -272,3 +272,7 @@ merge_target:
   sign_in_count: 1337
   username: merge_target
   confirmed_at: 2020-01-01T00:00:00.000000Z
+
+ta_import:
+  sign_in_count: 0
+  username: some_TA_user

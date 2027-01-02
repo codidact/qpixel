@@ -229,10 +229,12 @@ class UsersControllerTest < ActionController::TestCase
 
   test 'my_activity should redirect to user activity or to sign in for anonymous access' do
     users.each do |user|
+      next unless user.confirmed_at
+
       sign_in user
       get :my_activity
 
-      if user.deleted? || user.community_user.deleted?
+      if user.deleted_on_current_community?
         assert_redirected_to_sign_in
       else
         assert_redirected_to user_activity_path(user), "user #{user.name} is incorrectly redirected"
@@ -244,10 +246,12 @@ class UsersControllerTest < ActionController::TestCase
 
   test 'my_network should redirect to user network profile or to sign in for anonymous access' do
     users.each do |user|
+      next unless user.confirmed_at
+
       sign_in user
       get :my_network
 
-      if user.deleted? || user.community_user.deleted?
+      if user.deleted_on_current_community?
         assert_redirected_to_sign_in
       else
         assert_redirected_to network_path(user), "user #{user.name} is incorrectly redirected"
@@ -259,10 +263,12 @@ class UsersControllerTest < ActionController::TestCase
 
   test 'my_vote_summary should redirect to user summary or to sign in for anonymous access' do
     users.each do |user|
+      next unless user.confirmed_at
+
       sign_in user
       get :my_vote_summary
 
-      if user.deleted? || user.community_user.deleted?
+      if user.deleted_on_current_community?
         assert_redirected_to_sign_in
       else
         assert_redirected_to vote_summary_path(user), "user #{user.name} is incorrectly redirected"

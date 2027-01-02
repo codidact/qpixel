@@ -34,6 +34,8 @@ class PostsControllerTest < ActionController::TestCase
     post = posts(:without_pinned_links)
 
     users.each do |user|
+      next unless user.confirmed_at
+
       sign_in(user)
 
       [:html, :json].each do |format|
@@ -43,7 +45,7 @@ class PostsControllerTest < ActionController::TestCase
         assert_equal user.at_least_moderator?, post.featured?,
                      "Unexpected outcome for user '#{user}'"
 
-        next if user.at_least_moderator? || user.deleted? || user.community_user.deleted?
+        next if user.at_least_moderator? || user.deleted_on_current_community?
 
         case format
         when :html

@@ -45,7 +45,9 @@ class AdvertisementControllerTest < ActionController::TestCase
 
       try_promoted_post
 
-      if promoted.can_access?(user)
+      if !user.confirmed?
+        assert_response(:unauthorized)
+      elsif promoted.can_access?(user)
         assert_response(:success)
       else
         assert_response(:not_found)
@@ -85,6 +87,8 @@ class AdvertisementControllerTest < ActionController::TestCase
 
   test ':specific_question should correctly check post access' do
     users.each do |user|
+      next unless user.confirmed_at
+
       sign_in user
 
       posts.each do |post|
@@ -136,6 +140,8 @@ class AdvertisementControllerTest < ActionController::TestCase
   test ':specific_category should correctly check category access' do
     Post.stub_any_instance(:article?, true) do
       users.each do |user|
+        next unless user.confirmed_at
+
         sign_in user
 
         categories.each do |category|

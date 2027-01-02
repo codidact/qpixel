@@ -33,6 +33,8 @@ class PostsControllerTest < ActionController::TestCase
     post = posts(:question_one)
 
     users.each do |user|
+      next unless user.confirmed_at
+
       sign_in(user)
 
       [:html, :json].each do |format|
@@ -42,7 +44,7 @@ class PostsControllerTest < ActionController::TestCase
         assert_not_equal user.at_least_moderator?, post.featured?,
                          "Unexpected outcome for user '#{user.name}'"
 
-        next if user.at_least_moderator? || user.deleted? || user.community_user.deleted?
+        next if user.at_least_moderator? || user.deleted_on_current_community?
 
         case format
         when :html

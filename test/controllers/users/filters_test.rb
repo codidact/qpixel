@@ -20,6 +20,8 @@ class UsersControllerTest < ActionController::TestCase
     filter = filters(:system)
 
     users.each do |user|
+      next unless user.confirmed_at
+
       sign_in user
 
       name = "system_#{user.name}"
