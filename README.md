@@ -6,6 +6,7 @@
 <br>
 <div align="center">
 
+  [![AI policy](https://img.shields.io/badge/AI_policy-not_permitted-red)](https://github.com/codidact/qpixel/blob/develop/AGENTS.md)
   [![Pipeline status](https://github.com/codidact/qpixel/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/codidact/qpixel/actions/workflows/ci-cd.yml)
   [![Coverage status](https://codecov.io/gh/codidact/qpixel/graph/badge.svg?token=RM60WJLP1V)](https://codecov.io/gh/codidact/qpixel)
   [![DOI](https://zenodo.org/badge/237078806.svg)](https://zenodo.org/badge/latestdoi/237078806)
